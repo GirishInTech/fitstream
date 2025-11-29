@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>FitStream Live Monitor</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+        #status {
+            font-size: 14px;
+            margin-bottom: 10px;
+            color: green;
+        }
+        #data-list {
+            margin-top: 20px;
+            max-width: 600px;
+        }
+        .item {
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+        .meta {
+            font-size: 12px;
+            color: gray;
+        }
+    </style>
+</head>
+
+<body>
+    <h2>FitStream — Real-Time Fitness Data</h2>
+    <div id="status">Connecting...</div>
+    <div id="data-list"></div>
+
+    <script>
+        const wsProtocol = window.location.protocol === "https:" ? "wss" : "ws";
+        const ws = new WebSocket(wsProtocol + "://" + window.location.host + "/ws/stream/");
+
+        const statusDiv = document.getElementById("status");
+        const listDiv = document.getElementById("data-list");
+
+        ws.onopen = () => {
+            statusDiv.innerText = "Connected";
+            statusDiv.style.color = "green";
+        };
+
+        ws.onclose = () => {
+            statusDiv.innerText = "Disconnected";
+            statusDiv.style.color = "red";
+        };
+
+        ws.onmessage = (event) => {
+            const data = JSON.parse(event.data);
+
+            const div = document.createElement("div");
+            div.classList.add("item");
+
+            div.innerHTML = `
+                <b>${data.data_type}</b> — ${data.value}
+                <div class="meta">
+                    Source: ${data.source} <br>
+                    Timestamp: ${data.timestamp}
+                </div>
+            `;
+
+            listDiv.prepend(div);
+        };
+    </script>
+</body>
+</html>
